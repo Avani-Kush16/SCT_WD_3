@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TIC-TAC-TOE (Premium Yellow Theme)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FFFF9E; /* Bright & Soft Pastel Yellow */
+            color: #2C3E50; /* Sleek Dark Charcoal */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevent scrolling if screen is too small */
+        }	
+
+        .game-container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.75); /* Clean Frosted Glass Look */
+            padding: 22px 26px; /* Reduced padding */
+            border-radius: 18px;
+            border: 2px solid #2C3E50;
+            box-shadow: 0 8px 0px #2C3E50; /* Smaller trendy shadow */
+            transition: all 0.3s ease;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #2C3E50;
+            font-size: 1.8rem; /* Smaller font */
+            margin-bottom: 8px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .controls {
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #2C3E50;
+            margin-right: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        select {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background-color: #FFF;
+            color: #2C3E50;
+            border: 2px solid #2C3E50;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+            font-weight: bold;
+            box-shadow: 0 3px 0px #2C3E50;
+            transition: all 0.1s ease;
+        }
+
+        select:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0px #2C3E50;
+        }
+
+        /* --- SCORE BOARD STYLING --- */
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background-color: #FFFFFF;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 2px solid #2C3E50;
+            box-shadow: 0 3px 0px #2C3E50;
+        }
+
+        .score-box {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .score-number {
+            font-size: 1.4rem; /* Compact score digits */
+            font-weight: 900;
+            margin-top: 2px;
+        }
+
+        #player-score-val { color: #FF6B6B; } 
+        #computer-score-val { color: #4D96FF; } 
+        #draw-score-val { color: #2C3E50; }
+
+        #status {
+            font-size: 1rem; /* Better breathing space */
+            font-weight: 800;
+            margin-bottom: 14px;
+            color: #2C3E50;
+            height: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- BOARD & CELLS STYLING --- */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 75px); /* Chote boxes (75px instead of 105px) */
+            grid-template-rows: repeat(3, 75px);
+            gap: 10px;
+            margin-bottom: 18px;
+            justify-content: center;
+        }
+
+        .cell {
+            background-color: #FFFFFF;
+            border: 2px solid #2C3E50;
+            border-radius: 12px;
+            font-size: 2.2rem; /* Adjusted font for smaller cells */
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 0px #2C3E50;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .cell:hover:not(:disabled) {
+            background-color: #FFFDE7;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0px #2C3E50;
+        }
+
+        .cell:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px #2C3E50;
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+            background-color: #FFFFFF;
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px #2C3E50;
+        }
+
+        /* Highlight winning line cells */
+        .cell.winning-cell {
+            background-color: #6BCB77 !important;
+            color: #FFFFFF !important;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(0.96) translateY(3px); }
+            to { transform: scale(1.02) translateY(3px); }
+        }
+
+        /* --- BUTTONS STYLING --- */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #restart, #reset-score {
+            padding: 10px 16px;
+            font-size: 0.8rem;
+            border: 2px solid #2C3E50;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 900;
+            text-transform: uppercase;
+            transition: all 0.1s ease;
+        }
+
+        #restart {
+            background-color: #6BCB77; 
+            color: #FFF;
+            box-shadow: 0 3px 0px #2C3E50;
+        }
+
+        #restart:hover {
+            background-color: #5bba67;
+        }
+
+        #restart:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0px #2C3E50;
+        }
+
+        #reset-score {
+            background-color: #FFF;
+            color: #2C3E50;
+            box-shadow: 0 3px 0px #2C3E50;
+        }
+
+        #reset-score:hover {
+            background-color: #F1F5F9;
+        }
+
+        #reset-score:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0px #2C3E50;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Tic-Tac-Toe</h1>
+        
+        <div class="controls">
+            <label for="level">Difficulty:</label>
+            <select id="level">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard (Unbeatable)</option>
+            </select>
+        </div>
+
+        <div class="score-board">
+            <div class="score-box">
+                <div>YOU (X)</div>
+                <div id="player-score-val" class="score-number">0</div>
+            </div>
+            <div class="score-box">
+                <div>TIE</div>
+                <div id="draw-score-val" class="score-number">0</div>
+            </div>
+            <div class="score-box">
+                <div>COMP (O)</div>
+                <div id="computer-score-val" class="score-number">0</div>
+            </div>
+        </div>
+
+        <div id="status">YOUR TURN (X)</div>
+        
+        <div class="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+        
+        <div class="btn-container">
+            <button id="restart">Next Round</button>
+            <button id="reset-score">Reset Score</button>
+        </div>
+    </div>
+
+    <script>
+        const cells = document.querySelectorAll('.cell');
+        const statusDisplay = document.getElementById('status');
+        const resetBtn = document.getElementById('restart');
+        const resetScoreBtn = document.getElementById('reset-score');
+        const levelSelect = document.getElementById('level');
+
+        const playerScoreElem = document.getElementById('player-score-val');
+        const computerScoreElem = document.getElementById('computer-score-val');
+        const drawScoreElem = document.getElementById('draw-score-val');
+
+        let board = ["", "", "", "", "", "", "", "", ""]; 
+        let isGameActive = true;
+        const PLAYER_X = "X"; 
+        const COMPUTER_O = "O"; 
+
+        let scores = JSON.parse(localStorage.getItem('ttt_scores')) || { player: 0, computer: 0, draws: 0 };
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], 
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], 
+            [0, 4, 8], [2, 4, 6]              
+        ];
+
+        updateScoreBoard();
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        resetBtn.addEventListener('click', restartGame);
+        resetScoreBtn.addEventListener('click', resetScoreData);
+        levelSelect.addEventListener('change', restartGame);
+
+        function handleCellClick(e) {
+            const clickedCell = e.target;
+            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            if (board[clickedIndex] !== "" || !isGameActive) return;
+
+            makeMove(clickedIndex, PLAYER_X);
+
+            const winCondition = checkWinDetails(board, PLAYER_X);
+            if (winCondition) {
+                scores.player++;
+                highlightWinningCells(winCondition);
+                saveAndUpdateScores("YOU WIN! 🎉");
+                return;
+            }
+            
+            if (board.includes("")) {
+                statusDisplay.innerText = "COMPUTER IS THINKING...";
+                isGameActive = false; 
+                setTimeout(computerTurn, 500); 
+            } else {
+                scores.draws++;
+                saveAndUpdateScores("MATCH DRAW!"); 
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            cells[index].innerText = player;
+            cells[index].disabled = true;
+            if(player === PLAYER_X) {
+                cells[index].style.color = "#FF6B6B"; 
+            } else {
+                cells[index].style.color = "#4D96FF"; 
+            }
+        }
+
+        function computerTurn() {
+            const currentLevel = levelSelect.value;
+            let bestMove;
+
+            if (currentLevel === "easy") {
+                bestMove = getRandomMove();
+            } else if (currentLevel === "medium") {
+                if (Math.random() < 0.6) { 
+                    bestMove = getSmartMove() || getRandomMove();
+                } else {
+                    bestMove = getRandomMove();
+                }
+            } else if (currentLevel === "hard") {
+                bestMove = getBestMinimaxMove();
+            }
+
+            makeMove(bestMove, COMPUTER_O);
+
+            const winCondition = checkWinDetails(board, COMPUTER_O);
+            if (winCondition) {
+                scores.computer++;
+                highlightWinningCells(winCondition);
+                saveAndUpdateScores("COMPUTER WINS! 🤖");
+            } else if (!board.includes("")) {
+                scores.draws++;
+                saveAndUpdateScores("MATCH DRAW!"); 
+            } else {
+                isGameActive = true;
+                statusDisplay.innerText = "YOUR TURN (X)";
+            }
+        }
+
+        function getRandomMove() {
+            let emptyCells = [];
+            board.forEach((val, idx) => { if (val === "") emptyCells.push(idx); });
+            return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        }
+
+        function getSmartMove() {
+            for (let i = 0; i < board.length; i++) {
+                if (board[i] === "") {
+                    board[i] = COMPUTER_O;
+                    if (checkWinDetails(board, COMPUTER_O)) { board[i] = ""; return i; }
+                    board[i] = "";
+                }
+            }
+            for (let i = 0; i < board.length; i++) {
+                if (board[i] === "") {
+                    board[i] = PLAYER_X;
+                    if (checkWinDetails(board, PLAYER_X)) { board[i] = ""; return i; }
+                    board[i] = "";
+                }
+            }
+            return null;
+        }
+
+        function getBestMinimaxMove() {
+            let bestScore = -Infinity;
+            let move;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === "") {
+                    board[i] = COMPUTER_O;
+                    let score = minimax(board, 0, false);
+                    board[i] = "";
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            return move;
+        }
+
+        function minimax(tempBoard, depth, isMaximizing) {
+            if (checkWinDetails(tempBoard, COMPUTER_O)) return 10 - depth;
+            if (checkWinDetails(tempBoard, PLAYER_X)) return depth - 10;
+            if (!tempBoard.includes("")) return 0;
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (tempBoard[i] === "") {
+                        tempBoard[i] = COMPUTER_O;
+                        let score = minimax(tempBoard, depth + 1, false);
+                        tempBoard[i] = "";
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (tempBoard[i] === "") {
+                        tempBoard[i] = PLAYER_X;
+                        let score = minimax(tempBoard, depth + 1, true);
+                        tempBoard[i] = "";
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinDetails(currentBoard, player) {
+            for (let condition of winningConditions) {
+                if (condition.every(index => currentBoard[index] === player)) {
+                    return condition; 
+                }
+            }
+            return null;
+        }
+
+        function highlightWinningCells(condition) {
+            condition.forEach(index => {
+                cells[index].classList.add('winning-cell');
+            });
+        }
+
+        function saveAndUpdateScores(endMessage) {
+            localStorage.setItem('ttt_scores', JSON.stringify(scores));
+            updateScoreBoard();
+            statusDisplay.innerText = endMessage;
+            isGameActive = false;
+        }
+
+        function updateScoreBoard() {
+            playerScoreElem.innerText = scores.player;
+            computerScoreElem.innerText = scores.computer;
+            drawScoreElem.innerText = scores.draws;
+        }
+
+        function resetScoreData() {
+            scores = { player: 0, computer: 0, draws: 0 };
+            localStorage.removeItem('ttt_scores');
+            updateScoreBoard();
+            restartGame();
+        }
+
+        function restartGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            isGameActive = true;
+            statusDisplay.innerText = "YOUR TURN (X)";
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.disabled = false;
+                cell.classList.remove('winning-cell');
+            });
+        }
+    </script>
+</body>
+</html>
